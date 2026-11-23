@@ -1,3 +1,6 @@
 spring:
   application:
     name: spring-ai-mcp-ticket-service
+  threads:
+    virtual:
+      enabled: true
