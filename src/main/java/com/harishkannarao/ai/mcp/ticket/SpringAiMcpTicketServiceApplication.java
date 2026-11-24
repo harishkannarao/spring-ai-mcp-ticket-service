@@ -1,4 +1,4 @@
-package com.example.spring_ai_mcp_ticket_service;
+package com.harishkannarao.ai.mcp.ticket;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
