@@ -12,13 +12,19 @@ To execute Maven commands, use the Maven wrapper script instead of installing Ma
 ```bash
 # To compile the project
 ./mvnw clean compile
+```
 
+```bash
 # To run tests
 ./mvnw test
+```
 
+```bash
 # To build the project
 ./mvnw clean package
+```
 
+```bash
 # To run the application
 ./mvnw spring-boot:run
 ```
