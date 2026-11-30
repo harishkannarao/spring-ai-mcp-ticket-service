@@ -5,7 +5,7 @@ import org.springframework.ai.mcp.annotation.McpTool;
 import org.springframework.stereotype.Service;
 
 @Service
-public class TicketService {
+public class TicketMcpService {
 
     @McpTool(description = "Get ticket information by ticket ID")
     public String getTicketInfo(String ticketId) {

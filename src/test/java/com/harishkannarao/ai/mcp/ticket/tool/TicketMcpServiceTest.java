@@ -4,9 +4,9 @@ import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-class TicketServiceTest {
+class TicketMcpServiceTest {
 
-    private final TicketService ticketService = new TicketService();
+    private final TicketMcpService ticketService = new TicketMcpService();
 
     @Test
     void getTicketInfoShouldReturnFormattedString() {
