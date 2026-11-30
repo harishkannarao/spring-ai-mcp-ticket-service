@@ -12,7 +12,7 @@ curl -sS -X POST "http://localhost:8080/mcp" \
   -H "Accept: application/json, text/event-stream" \
   -d '{
     "jsonrpc": "2.0",
-    "id": 2,
+    "id": "66E634C0-A5C5-4142-B0B5-F5E9483FECFC",
     "method": "tools/list",
     "params": {}
   }'
@@ -26,7 +26,7 @@ curl -sS -X POST "http://localhost:8080/mcp" \
   -H "Accept: application/json, text/event-stream" \
   -d '{
     "jsonrpc": "2.0",
-    "id": 2,
+    "id": "0C27A938-8957-4B25-B3C5-76B854B6CE8B",
     "method": "tools/call",
     "params": {
       "name": "getTicketInfo",
@@ -45,7 +45,7 @@ curl -sS -X POST "http://localhost:8080/mcp" \
   -H "Accept: application/json, text/event-stream" \
   -d '{
     "jsonrpc": "2.0",
-    "id": 4,
+    "id": "CF5BF609-2E14-48B7-BAC2-F7FE7398FD2F",
     "method": "resources/list",
     "params": {}
   }'
@@ -57,7 +57,7 @@ curl -sS -X POST "http://localhost:8080/mcp" \
   -H "Accept: application/json, text/event-stream" \
   -d '{
     "jsonrpc": "2.0",
-    "id": 5,
+    "id": "3496AB90-A410-44F7-ADE5-D6CE4CE5A70E",
     "method": "resources/read",
     "params": {
       "uri": "info://runtime"
