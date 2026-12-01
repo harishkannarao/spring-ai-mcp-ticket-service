@@ -13,23 +13,35 @@ class TicketMcpServiceIntegrationTest extends AbstractBaseIntegration {
     @Test
     void testCreateTicket() {
         String requestId = UUID.randomUUID().toString();
+        String toolName = "createTicket";
         given()
                 .contentType("application/json")
                 .accept("application/json, text/event-stream")
+                .header("Mcp-Protocol-Version", "2026-07-28")
+                .header("Mcp-Method", "tools/call")
+                .header("Mcp-Name", toolName)
                 .body("""
-                {
-                    "jsonrpc": "2.0",
-                    "id": "%s",
-                    "method": "tools/call",
-                    "params": {
-                      "name": "createTicket",
-                      "arguments": {
-                        "title": "Test Ticket Title",
-                        "description": "This is a test ticket description"
-                      }
-                    }
-                  }
-                """.formatted(requestId))
+                        {
+                            "jsonrpc": "2.0",
+                            "id": "%s",
+                            "method": "tools/call",
+                            "params": {
+                              "name": "%s",
+                              "arguments": {
+                                "title": "Test Ticket Title",
+                                "description": "This is a test ticket description"
+                              },
+                              "_meta": {
+                                "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                                "io.modelcontextprotocol/clientInfo": {
+                                  "name": "rest-assured-client",
+                                  "version": "1.0.0"
+                                },
+                                "io.modelcontextprotocol/clientCapabilities": {}
+                              }
+                            }
+                          }
+                        """.formatted(requestId, toolName))
                 .when()
                 .post("/mcp")
                 .then()
@@ -46,32 +58,44 @@ class TicketMcpServiceIntegrationTest extends AbstractBaseIntegration {
     @Test
     void testGetTicketInfo() {
         String requestId = UUID.randomUUID().toString();
+        String toolName = "getTicketInfo";
         given()
-            .contentType("application/json")
-            .accept("application/json, text/event-stream")
-            .body("""
-                {
-                    "jsonrpc": "2.0",
-                    "id": "%s",
-                    "method": "tools/call",
-                    "params": {
-                      "name": "getTicketInfo",
-                      "arguments": {
-                        "ticketId": "12abc"
-                      }
-                    }
-                  }
-                """.formatted(requestId))
-        .when()
-            .post("/mcp")
-        .then()
-            .statusCode(200)
-            .body("jsonrpc", equalTo("2.0"))
-            .body("id", equalTo(requestId))
-            .body("result.content", notNullValue())
-            .body("result.content", hasSize(1))
-            .body("result.content[0].type", equalTo("text"))
-            .body("result.content[0].text", equalTo("Ticket information for ID: 12abc"))
-            .body("result.isError", equalTo(false));
+                .contentType("application/json")
+                .accept("application/json, text/event-stream")
+                .header("Mcp-Protocol-Version", "2026-07-28")
+                .header("Mcp-Method", "tools/call")
+                .header("Mcp-Name", toolName)
+                .body("""
+                        {
+                            "jsonrpc": "2.0",
+                            "id": "%s",
+                            "method": "tools/call",
+                            "params": {
+                              "name": "%s",
+                              "arguments": {
+                                "ticketId": "12abc"
+                              },
+                              "_meta": {
+                                "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                                "io.modelcontextprotocol/clientInfo": {
+                                  "name": "rest-assured-client",
+                                  "version": "1.0.0"
+                                },
+                                "io.modelcontextprotocol/clientCapabilities": {}
+                              }
+                            }
+                          }
+                        """.formatted(requestId, toolName))
+                .when()
+                .post("/mcp")
+                .then()
+                .statusCode(200)
+                .body("jsonrpc", equalTo("2.0"))
+                .body("id", equalTo(requestId))
+                .body("result.content", notNullValue())
+                .body("result.content", hasSize(1))
+                .body("result.content[0].type", equalTo("text"))
+                .body("result.content[0].text", equalTo("Ticket information for ID: 12abc"))
+                .body("result.isError", equalTo(false));
     }
 }

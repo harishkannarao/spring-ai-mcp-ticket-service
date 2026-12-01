@@ -13,7 +13,7 @@
 ### Inspect mcp tools and resources
 
 ```bash
-npx @modelcontextprotocol/inspector http://localhost:8080/mcp
+npx @modelcontextprotocol/inspector --protocol-era modern --server-url http://localhost:8080/mcp --transport http 
 ```
 
 ### List the tools using curl command
@@ -22,11 +22,22 @@ npx @modelcontextprotocol/inspector http://localhost:8080/mcp
 curl -sS -X POST "http://localhost:8080/mcp" \
   -H "Content-Type: application/json" \
   -H "Accept: application/json, text/event-stream" \
+  -H "Mcp-Protocol-Version: 2026-07-28" \
+  -H "Mcp-Method: tools/list" \
   -d '{
     "jsonrpc": "2.0",
     "id": "66E634C0-A5C5-4142-B0B5-F5E9483FECFC",
     "method": "tools/list",
-    "params": {}
+    "params": {
+      "_meta": {
+        "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+        "io.modelcontextprotocol/clientInfo": {
+          "name": "curl-client",
+          "version": "1.0.0"
+        },
+        "io.modelcontextprotocol/clientCapabilities": {}
+      }
+    }
   }'
 ```
 
@@ -36,6 +47,9 @@ curl -sS -X POST "http://localhost:8080/mcp" \
 curl -sS -X POST "http://localhost:8080/mcp" \
   -H "Content-Type: application/json" \
   -H "Accept: application/json, text/event-stream" \
+  -H "Mcp-Protocol-Version: 2026-07-28" \
+  -H "Mcp-Method: tools/call" \
+  -H "Mcp-Name: getTicketInfo" \
   -d '{
     "jsonrpc": "2.0",
     "id": "0C27A938-8957-4B25-B3C5-76B854B6CE8B",
@@ -44,6 +58,39 @@ curl -sS -X POST "http://localhost:8080/mcp" \
       "name": "getTicketInfo",
       "arguments": {
         "ticketId": "12abc"
+      },
+      "_meta": {
+        "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+        "io.modelcontextprotocol/clientInfo": {
+          "name": "curl-client",
+          "version": "1.0.0"
+        },
+        "io.modelcontextprotocol/clientCapabilities": {}
+      }
+    }
+  }'
+```
+
+### Get the resource list
+
+```bash
+curl -sS -X POST "http://localhost:8080/mcp" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -H "Mcp-Protocol-Version: 2026-07-28" \
+  -H "Mcp-Method: resources/list" \
+  -d '{
+    "jsonrpc": "2.0",
+    "id": "CF5BF609-2E14-48B7-BAC2-F7FE7398FD2F",
+    "method": "resources/list",
+    "params": {
+      "_meta": {
+        "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+        "io.modelcontextprotocol/clientInfo": {
+          "name": "curl-client",
+          "version": "1.0.0"
+        },
+        "io.modelcontextprotocol/clientCapabilities": {}
       }
     }
   }'
@@ -55,24 +102,23 @@ curl -sS -X POST "http://localhost:8080/mcp" \
 curl -sS -X POST "http://localhost:8080/mcp" \
   -H "Content-Type: application/json" \
   -H "Accept: application/json, text/event-stream" \
-  -d '{
-    "jsonrpc": "2.0",
-    "id": "CF5BF609-2E14-48B7-BAC2-F7FE7398FD2F",
-    "method": "resources/list",
-    "params": {}
-  }'
-```
-
-```bash
-curl -sS -X POST "http://localhost:8080/mcp" \
-  -H "Content-Type: application/json" \
-  -H "Accept: application/json, text/event-stream" \
+  -H "Mcp-Protocol-Version: 2026-07-28" \
+  -H "Mcp-Method: resources/read" \
+  -H "Mcp-Name: info://runtime" \
   -d '{
     "jsonrpc": "2.0",
     "id": "3496AB90-A410-44F7-ADE5-D6CE4CE5A70E",
     "method": "resources/read",
     "params": {
-      "uri": "info://runtime"
+      "uri": "info://runtime",
+      "_meta": {
+        "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+        "io.modelcontextprotocol/clientInfo": {
+          "name": "curl-client",
+          "version": "1.0.0"
+        },
+        "io.modelcontextprotocol/clientCapabilities": {}
+      }
     }
   }'
 ```

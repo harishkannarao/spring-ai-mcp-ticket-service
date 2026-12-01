@@ -7,5 +7,7 @@ spring:
   ai:
     mcp:
       server:
-        protocol: STATELESS
+        protocol: MODERN
         type: SYNC
+        modern:
+          mcp-endpoint: /mcp
