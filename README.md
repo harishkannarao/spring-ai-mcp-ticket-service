@@ -1,3 +1,15 @@
+### Run the build
+
+```bash
+./mvnw clean install
+```
+
+### Run the application
+
+```bash
+./mvnw spring-boot:run
+```
+
 ### Inspect mcp tools and resources
 
 ```bash
