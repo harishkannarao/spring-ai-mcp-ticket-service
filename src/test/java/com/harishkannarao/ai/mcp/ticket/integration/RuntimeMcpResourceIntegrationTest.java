@@ -49,4 +49,45 @@ class RuntimeMcpResourceIntegrationTest extends AbstractBaseIntegration {
                 .body("result.contents[0].uri", equalTo("info://runtime"))
                 .body("result.contents[0].mimeType", equalTo("text/plain"));
     }
+
+    @Test
+    void testRuntimeMcpResourceList() {
+        String requestId = UUID.randomUUID().toString();
+        given()
+                .contentType("application/json")
+                .accept("application/json, text/event-stream")
+                .header("Mcp-Protocol-Version", "2026-07-28")
+                .header("Mcp-Method", "resources/list")
+                .body("""
+                        {
+                            "jsonrpc": "2.0",
+                            "id": "%s",
+                            "method": "resources/list",
+                            "params": {
+                              "_meta": {
+                                "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                                "io.modelcontextprotocol/clientInfo": {
+                                  "name": "rest-assured-client",
+                                  "version": "1.0.0"
+                                },
+                                "io.modelcontextprotocol/clientCapabilities": {}
+                              }
+                            }
+                        }
+                        """.formatted(requestId))
+                .when()
+                .post("/mcp")
+                .then()
+                .statusCode(200)
+                .body("jsonrpc", equalTo("2.0"))
+                .body("id", equalTo(requestId))
+                .body("result.resources", notNullValue())
+                .body("result.resources[0].uri", equalTo("info://runtime"))
+                .body("result.resources[0].name", equalTo("Runtime Info"))
+                .body("result.resources[0].description", equalTo("Java and Spring AI runtime summary"))
+                .body("result.resources[0].mimeType", equalTo("text/plain"))
+                .body("result.ttlMs", equalTo(0))
+                .body("result.cacheScope", equalTo("private"))
+                .body("result.resultType", equalTo("complete"));
+    }
 }
