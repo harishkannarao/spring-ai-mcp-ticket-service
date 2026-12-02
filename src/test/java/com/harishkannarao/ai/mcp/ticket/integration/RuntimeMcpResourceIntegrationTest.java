@@ -88,6 +88,8 @@ class RuntimeMcpResourceIntegrationTest extends AbstractBaseIntegration {
                 .body("result.resources[0].mimeType", equalTo("text/plain"))
                 .body("result.ttlMs", equalTo(0))
                 .body("result.cacheScope", equalTo("private"))
-                .body("result.resultType", equalTo("complete"));
+                .body("result.resultType", equalTo("complete"))
+                .body("result['_meta']['io.modelcontextprotocol/serverInfo']['name']", equalTo("modern-spec-mcp-server"))
+                .body("result['_meta']['io.modelcontextprotocol/serverInfo']['version']", equalTo("1.0.0"));
     }
 }
