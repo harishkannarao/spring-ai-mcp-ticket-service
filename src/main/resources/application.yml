@@ -7,6 +7,8 @@ spring:
   ai:
     mcp:
       server:
+        name: modern-spec-mcp-server
+        version: 1.0.0
         protocol: MODERN
         type: SYNC
         modern:
