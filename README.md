@@ -1,3 +1,7 @@
+### Java Version
+
+Java version 25
+
 ### Run the build
 
 ```bash

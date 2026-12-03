@@ -96,7 +96,9 @@ class TicketMcpServiceIntegrationTest extends AbstractBaseIntegration {
                 .body("result.content", notNullValue())
                 .body("result.content", hasSize(1))
                 .body("result.content[0].type", equalTo("text"))
-                .body("result.content[0].text", equalTo("Ticket information for ID: 12abc"))
+                .body("result.content[0].text", equalTo("""
+                        {"ticketId":"12abc","ticketName":"ticket-name-12abc"}
+                        """.strip()))
                 .body("result.isError", equalTo(false))
                 .body("result.resultType", equalTo("complete"));
     }

@@ -1,5 +1,6 @@
 package com.harishkannarao.ai.mcp.ticket.tool;
 
+import com.harishkannarao.ai.mcp.ticket.dto.TicketInfo;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -9,9 +10,10 @@ class TicketMcpServiceTest {
     private final TicketMcpService ticketService = new TicketMcpService();
 
     @Test
-    void getTicketInfoShouldReturnFormattedString() {
-        String result = ticketService.getTicketInfo("TKT-12345");
-        assertThat(result).isEqualTo("Ticket information for ID: TKT-12345");
+    void getTicketInfoShouldReturnTicketInfoRecord() {
+        TicketInfo result = ticketService.getTicketInfo("TKT-12345");
+        assertThat(result.ticketId()).isEqualTo("TKT-12345");
+        assertThat(result.ticketName()).isEqualTo("ticket-name-TKT-12345");
     }
 
     @Test
