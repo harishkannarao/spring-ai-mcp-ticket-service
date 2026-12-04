@@ -2,6 +2,8 @@ package com.harishkannarao.ai.mcp.ticket.integration;
 
 import com.harishkannarao.ai.mcp.ticket.AbstractBaseIntegration;
 import org.junit.jupiter.api.Test;
+import org.skyscreamer.jsonassert.JSONAssert;
+import org.skyscreamer.jsonassert.JSONCompareMode;
 
 import java.util.UUID;
 
@@ -11,9 +13,10 @@ import static org.hamcrest.Matchers.*;
 class McpToolListIntegrationTest extends AbstractBaseIntegration {
 
     @Test
-    void testRuntimeMcpToolList() {
+    void testRuntimeMcpToolList() throws Exception{
         String requestId = UUID.randomUUID().toString();
-        given()
+
+        String actualJson = given()
                 .contentType("application/json")
                 .accept("application/json, text/event-stream")
                 .header("Mcp-Protocol-Version", "2026-07-28")
@@ -39,23 +42,102 @@ class McpToolListIntegrationTest extends AbstractBaseIntegration {
                 .post("/mcp")
                 .then()
                 .statusCode(200)
-                .body("jsonrpc", equalTo("2.0"))
-                .body("id", equalTo(requestId))
-                .body("result.tools", notNullValue())
-                .body("result.tools", hasSize(2))
-                // Check first tool - createTicket
-                .body("result.tools[0].name", equalTo("createTicket"))
-                .body("result.tools[0].title", equalTo("createTicket"))
-                .body("result.tools[0].description", equalTo("Create a new ticket"))
-                .body("result.tools[0].inputSchema.$schema", equalTo("https://json-schema.org/draft/2020-12/schema"))
-                .body("result.tools[0].inputSchema.type", equalTo("object"))
-                .body("result.tools[0].inputSchema.required", hasItems("title", "description"))
-                // Check second tool - getTicketInfo
-                .body("result.tools[1].name", equalTo("getTicketInfo"))
-                .body("result.tools[1].title", equalTo("getTicketInfo"))
-                .body("result.tools[1].description", equalTo("Get ticket information by ticket ID"))
-                .body("result.tools[1].inputSchema.$schema", equalTo("https://json-schema.org/draft/2020-12/schema"))
-                .body("result.tools[1].inputSchema.type", equalTo("object"))
-                .body("result.tools[1].inputSchema.required", hasItems("ticketId"));
+                .and()
+                .extract()
+                .response()
+                .asPrettyString();
+
+        String expectedJson = """
+                {
+                    "jsonrpc": "2.0",
+                    "id": "%s",
+                    "result": {
+                        "tools": [
+                            {
+                                "name": "getTicketInfo",
+                                "title": "getTicketInfo",
+                                "description": "Get ticket information by ticket ID",
+                                "inputSchema": {
+                                    "$schema": "https://json-schema.org/draft/2020-12/schema",
+                                    "type": "object",
+                                    "properties": {
+                                        "ticketId": {
+                                            "type": "string",
+                                            "description": "The unique identifier of the ticket to retrieve"
+                                        }
+                                    },
+                                    "required": [
+                                        "ticketId"
+                                    ]
+                                },
+                                "outputSchema": {
+                                    "$schema": "https://json-schema.org/draft/2020-12/schema",
+                                    "type": "object",
+                                    "properties": {
+                                        "ticketId": {
+                                            "type": "string"
+                                        },
+                                        "ticketName": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "ticketId",
+                                        "ticketName"
+                                    ]
+                                },
+                                "annotations": {
+                                    "title": "",
+                                    "readOnlyHint": false,
+                                    "destructiveHint": true,
+                                    "idempotentHint": false,
+                                    "openWorldHint": true
+                                }
+                            },
+                            {
+                                "name": "createTicket",
+                                "title": "createTicket",
+                                "description": "Create a new ticket",
+                                "inputSchema": {
+                                    "$schema": "https://json-schema.org/draft/2020-12/schema",
+                                    "type": "object",
+                                    "properties": {
+                                        "title": {
+                                            "type": "string",
+                                            "description": "The title of the new ticket"
+                                        },
+                                        "description": {
+                                            "type": "string",
+                                            "description": "The detailed description of the ticket"
+                                        }
+                                    },
+                                    "required": [
+                                        "title",
+                                        "description"
+                                    ]
+                                },
+                                "annotations": {
+                                    "title": "",
+                                    "readOnlyHint": false,
+                                    "destructiveHint": true,
+                                    "idempotentHint": false,
+                                    "openWorldHint": true
+                                }
+                            }
+                        ],
+                        "ttlMs": 0,
+                        "cacheScope": "private",
+                        "resultType": "complete",
+                        "_meta": {
+                            "io.modelcontextprotocol/serverInfo": {
+                                "name": "modern-spec-mcp-server",
+                                "version": "1.0.0"
+                            }
+                        }
+                    }
+                }
+                """.formatted(requestId);
+
+        JSONAssert.assertEquals(expectedJson, actualJson, JSONCompareMode.NON_EXTENSIBLE);
     }
 }
