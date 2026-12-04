@@ -15,29 +15,29 @@ class McpToolListIntegrationTest extends AbstractBaseIntegration {
     @Test
     void testRuntimeMcpToolList() throws Exception{
         String requestId = UUID.randomUUID().toString();
-
+        String requestJson = """
+                {
+                    "jsonrpc": "2.0",
+                    "id": "%s",
+                    "method": "tools/list",
+                    "params": {
+                      "_meta": {
+                        "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                        "io.modelcontextprotocol/clientInfo": {
+                          "name": "rest-assured-client",
+                          "version": "1.0.0"
+                        },
+                        "io.modelcontextprotocol/clientCapabilities": {}
+                      }
+                    }
+                }
+                """.formatted(requestId);
         String actualJson = given()
                 .contentType("application/json")
                 .accept("application/json, text/event-stream")
                 .header("Mcp-Protocol-Version", "2026-07-28")
                 .header("Mcp-Method", "tools/list")
-                .body("""
-                        {
-                            "jsonrpc": "2.0",
-                            "id": "%s",
-                            "method": "tools/list",
-                            "params": {
-                              "_meta": {
-                                "io.modelcontextprotocol/protocolVersion": "2026-07-28",
-                                "io.modelcontextprotocol/clientInfo": {
-                                  "name": "rest-assured-client",
-                                  "version": "1.0.0"
-                                },
-                                "io.modelcontextprotocol/clientCapabilities": {}
-                              }
-                            }
-                        }
-                        """.formatted(requestId))
+                .body(requestJson)
                 .when()
                 .post("/mcp")
                 .then()
