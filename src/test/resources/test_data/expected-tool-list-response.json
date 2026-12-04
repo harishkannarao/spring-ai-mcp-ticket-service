@@ -1,0 +1,151 @@
+{
+  "jsonrpc": "2.0",
+  "id": "%s",
+  "result": {
+    "tools": [
+      {
+        "name": "bookTicket",
+        "title": "bookTicket",
+        "description": "Book movie tickets for a given movie",
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "bookTicketRequest": {
+              "type": "object",
+              "properties": {
+                "count": {
+                  "type": "integer",
+                  "format": "int32",
+                  "description": "The number of tickets to book"
+                },
+                "movieName": {
+                  "type": "string",
+                  "description": "The name of the movie to book tickets for"
+                },
+                "seatPreference": {
+                  "type": "string",
+                  "description": "The seat preference (e.g:, 'premium', 'standard', 'accessible')"
+                }
+              },
+              "required": [
+                "count",
+                "movieName"
+              ],
+              "description": "Structured order request containing movieName, count and seatPreference"
+            }
+          },
+          "required": [
+            "bookTicketRequest"
+          ]
+        },
+        "outputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "booked": {
+              "type": "boolean"
+            },
+            "seats": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "booked",
+            "seats"
+          ]
+        },
+        "annotations": {
+          "title": "",
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        }
+      },
+      {
+        "name": "createTicket",
+        "title": "createTicket",
+        "description": "Create a new ticket",
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string",
+              "description": "The title of the new ticket"
+            },
+            "description": {
+              "type": "string",
+              "description": "The detailed description of the ticket"
+            }
+          },
+          "required": [
+            "title",
+            "description"
+          ]
+        },
+        "annotations": {
+          "title": "",
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        }
+      },
+      {
+        "name": "getTicketInfo",
+        "title": "getTicketInfo",
+        "description": "Get ticket information by ticket ID",
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "ticketId": {
+              "type": "string",
+              "description": "The unique identifier of the ticket to retrieve"
+            }
+          },
+          "required": [
+            "ticketId"
+          ]
+        },
+        "outputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "ticketId": {
+              "type": "string"
+            },
+            "ticketName": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "ticketId",
+            "ticketName"
+          ]
+        },
+        "annotations": {
+          "title": "",
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        }
+      }
+    ],
+    "ttlMs": 0,
+    "cacheScope": "private",
+    "resultType": "complete",
+    "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+        "name": "modern-spec-mcp-server",
+        "version": "1.0.0"
+      }
+    }
+  }
+}
