@@ -1,6 +1,7 @@
 package com.harishkannarao.ai.mcp.ticket.integration;
 
 import com.harishkannarao.ai.mcp.ticket.AbstractBaseIntegration;
+import com.harishkannarao.ai.mcp.ticket.config.McpTransportContextConfig;
 import org.junit.jupiter.api.Test;
 import org.skyscreamer.jsonassert.JSONAssert;
 import org.skyscreamer.jsonassert.JSONCompareMode;
@@ -44,6 +45,7 @@ class TicketBookingMcpServiceIntegrationTest extends AbstractBaseIntegration {
         String actualJson = given()
                 .contentType("application/json")
                 .accept("application/json, text/event-stream")
+                .header(McpTransportContextConfig.CORRELATION_ID_HEADER, UUID.randomUUID().toString())
                 .header("Mcp-Protocol-Version", "2026-07-28")
                 .header("Mcp-Method", "tools/call")
                 .header("Mcp-Name", toolName)

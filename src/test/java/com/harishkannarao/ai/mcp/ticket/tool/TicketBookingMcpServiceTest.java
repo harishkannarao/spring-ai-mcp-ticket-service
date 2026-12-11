@@ -2,6 +2,7 @@ package com.harishkannarao.ai.mcp.ticket.tool;
 
 import com.harishkannarao.ai.mcp.ticket.dto.BookTicketRequest;
 import com.harishkannarao.ai.mcp.ticket.dto.BookTicketResponse;
+import io.modelcontextprotocol.common.McpTransportContext;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -20,7 +21,7 @@ class TicketBookingMcpServiceTest {
         BookTicketRequest request = new BookTicketRequest(movieName, count, seatPreference);
         
         // When
-        BookTicketResponse result = ticketService.bookTicket(request);
+        BookTicketResponse result = ticketService.bookTicket(request, McpTransportContext.EMPTY);
         
         // Then
         assertThat(result.booked()).isTrue();
@@ -38,7 +39,7 @@ class TicketBookingMcpServiceTest {
         BookTicketRequest request = new BookTicketRequest(movieName, count, seatPreference);
         
         // When
-        BookTicketResponse result = ticketService.bookTicket(request);
+        BookTicketResponse result = ticketService.bookTicket(request, McpTransportContext.EMPTY);
         
         // Then
         assertThat(result.booked()).isFalse();
@@ -55,7 +56,7 @@ class TicketBookingMcpServiceTest {
         BookTicketRequest request = new BookTicketRequest(movieName, count, seatPreference);
         
         // When
-        BookTicketResponse result = ticketService.bookTicket(request);
+        BookTicketResponse result = ticketService.bookTicket(request, McpTransportContext.EMPTY);
         
         // Then
         assertThat(result.booked()).isTrue();
@@ -73,7 +74,7 @@ class TicketBookingMcpServiceTest {
         BookTicketRequest request = new BookTicketRequest(movieName, count, seatPreference);
         
         // When
-        BookTicketResponse result = ticketService.bookTicket(request);
+        BookTicketResponse result = ticketService.bookTicket(request, McpTransportContext.EMPTY);
         
         // Then
         assertThat(result.booked()).isTrue();

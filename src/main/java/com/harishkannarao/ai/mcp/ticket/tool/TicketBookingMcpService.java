@@ -1,7 +1,9 @@
 package com.harishkannarao.ai.mcp.ticket.tool;
 
+import com.harishkannarao.ai.mcp.ticket.config.McpTransportContextConfig;
 import com.harishkannarao.ai.mcp.ticket.dto.BookTicketRequest;
 import com.harishkannarao.ai.mcp.ticket.dto.BookTicketResponse;
+import io.modelcontextprotocol.common.McpTransportContext;
 import org.springframework.ai.mcp.annotation.McpTool;
 import org.springframework.ai.mcp.annotation.McpToolParam;
 import org.springframework.stereotype.Service;
@@ -15,7 +17,9 @@ public class TicketBookingMcpService {
     @McpTool(description = "Book movie tickets for a given movie", generateOutputSchema = true)
     public BookTicketResponse bookTicket(
             @McpToolParam(description = "Structured order request containing movieName, count and seatPreference")
-            BookTicketRequest bookTicketRequest) {
+            BookTicketRequest bookTicketRequest, McpTransportContext context) {
+        Object correlationId = context.get(McpTransportContextConfig.CORRELATION_ID_KEY);
+        System.out.println("correlationId = " + correlationId);
         if (bookTicketRequest.count() <= 0) {
             return new BookTicketResponse(false, List.of());
         }
