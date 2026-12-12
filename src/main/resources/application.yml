@@ -13,3 +13,7 @@ spring:
         type: SYNC
         modern:
           mcp-endpoint: /mcp
+logging:
+  structured:
+    format:
+      console: 'ecs'
