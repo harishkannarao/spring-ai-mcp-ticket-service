@@ -1,16 +1,36 @@
 package com.harishkannarao.ai.mcp.ticket.integration;
 
+import ch.qos.logback.classic.Level;
 import com.harishkannarao.ai.mcp.ticket.AbstractBaseIntegration;
-import com.harishkannarao.ai.mcp.ticket.config.McpTransportContextConfig;
+import com.harishkannarao.ai.mcp.ticket.tool.TicketBookingMcpService;
+import com.harishkannarao.ai.mcp.ticket.util.LogbackTestListAppender;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.skyscreamer.jsonassert.JSONAssert;
 import org.skyscreamer.jsonassert.JSONCompareMode;
 
 import java.util.UUID;
 
+import static com.harishkannarao.ai.mcp.ticket.config.McpTransportContextConfig.CORRELATION_ID_HEADER;
+import static com.harishkannarao.ai.mcp.ticket.config.McpTransportContextConfig.CORRELATION_ID_KEY;
 import static io.restassured.RestAssured.given;
+import static org.assertj.core.api.Assertions.assertThat;
 
 class TicketBookingMcpServiceIntegrationTest extends AbstractBaseIntegration {
+
+    private final LogbackTestListAppender appender = new LogbackTestListAppender(
+            TicketBookingMcpService.class.getName(), Level.INFO);
+
+    @BeforeEach
+    void setUp() {
+        appender.startLogsCapture();
+    }
+
+    @AfterEach
+    void tearDown() {
+        appender.stopLogsCapture();
+    }
 
     @Test
     void testBookTicket_withOptionalFields() throws Exception {
@@ -42,10 +62,11 @@ class TicketBookingMcpServiceIntegrationTest extends AbstractBaseIntegration {
                   }
                 """.formatted(requestId, toolName);
 
+        String correlationId = UUID.randomUUID().toString();
         String actualJson = given()
                 .contentType("application/json")
                 .accept("application/json, text/event-stream")
-                .header(McpTransportContextConfig.CORRELATION_ID_HEADER, UUID.randomUUID().toString())
+                .header(CORRELATION_ID_HEADER, correlationId)
                 .header("Mcp-Protocol-Version", "2026-07-28")
                 .header("Mcp-Method", "tools/call")
                 .header("Mcp-Name", toolName)
@@ -82,6 +103,11 @@ class TicketBookingMcpServiceIntegrationTest extends AbstractBaseIntegration {
                 """.formatted(requestId);
 
         JSONAssert.assertEquals(expectedJson, actualJson, JSONCompareMode.LENIENT);
+
+        assertThat(appender.getLogs())
+                .anySatisfy(log -> {
+                    assertThat(log.getMDCPropertyMap()).containsEntry(CORRELATION_ID_KEY, correlationId);
+                });
     }
 
     @Test
