@@ -8,6 +8,12 @@ Java version 25
 ./mvnw clean install
 ```
 
+### Compile the project
+
+```bash
+./mvnw clean install -DskipTests=true
+```
+
 ### Run the application
 
 ```bash

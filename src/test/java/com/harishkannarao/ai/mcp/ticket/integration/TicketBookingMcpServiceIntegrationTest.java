@@ -2,6 +2,7 @@ package com.harishkannarao.ai.mcp.ticket.integration;
 
 import ch.qos.logback.classic.Level;
 import com.harishkannarao.ai.mcp.ticket.AbstractBaseIntegration;
+import com.harishkannarao.ai.mcp.ticket.config.McpTransportContextConfig;
 import com.harishkannarao.ai.mcp.ticket.tool.TicketBookingMcpService;
 import com.harishkannarao.ai.mcp.ticket.util.LogbackTestListAppender;
 import org.junit.jupiter.api.AfterEach;
@@ -178,6 +179,15 @@ class TicketBookingMcpServiceIntegrationTest extends AbstractBaseIntegration {
                 """.formatted(requestId);
 
         JSONAssert.assertEquals(expectedJson, actualJson, JSONCompareMode.LENIENT);
+
+        assertThat(appender.getLogs())
+                .anySatisfy(log -> {
+                    assertThat(log.getMDCPropertyMap()).containsKey(McpTransportContextConfig.CORRELATION_ID_KEY);
+                    String mdcCorrelationId = log.getMDCPropertyMap().get(McpTransportContextConfig.CORRELATION_ID_KEY);
+                    assertThat(mdcCorrelationId).isNotNull();
+                    // Should be a valid UUID format
+                    assertThat(mdcCorrelationId).matches("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$");
+                });
     }
 
     @Test
