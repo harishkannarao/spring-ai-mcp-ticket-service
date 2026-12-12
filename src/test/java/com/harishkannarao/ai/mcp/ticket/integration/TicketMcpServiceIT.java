@@ -1,6 +1,6 @@
 package com.harishkannarao.ai.mcp.ticket.integration;
 
-import com.harishkannarao.ai.mcp.ticket.AbstractBaseIntegration;
+import com.harishkannarao.ai.mcp.ticket.AbstractBaseIT;
 import org.junit.jupiter.api.Test;
 import org.skyscreamer.jsonassert.JSONAssert;
 import org.skyscreamer.jsonassert.JSONCompareMode;
@@ -9,19 +9,23 @@ import java.util.UUID;
 
 import static io.restassured.RestAssured.given;
 
-class RuntimeMcpResourceIntegrationTest extends AbstractBaseIntegration {
+class TicketMcpServiceIT extends AbstractBaseIT {
 
     @Test
-    void testRuntimeMcpResourceRead() throws Exception {
+    void testCreateTicket() throws Exception {
         String requestId = UUID.randomUUID().toString();
-        String resourceUri = "info://runtime";
+        String toolName = "createTicket";
         String requestJson = """
                 {
                     "jsonrpc": "2.0",
                     "id": "%s",
-                    "method": "resources/read",
+                    "method": "tools/call",
                     "params": {
-                      "uri": "%s",
+                      "name": "%s",
+                      "arguments": {
+                        "title": "Test Ticket Title",
+                        "description": "This is a test ticket description"
+                      },
                       "_meta": {
                         "io.modelcontextprotocol/protocolVersion": "2026-07-28",
                         "io.modelcontextprotocol/clientInfo": {
@@ -31,15 +35,15 @@ class RuntimeMcpResourceIntegrationTest extends AbstractBaseIntegration {
                         "io.modelcontextprotocol/clientCapabilities": {}
                       }
                     }
-                }
-                """.formatted(requestId, resourceUri);
+                  }
+                """.formatted(requestId, toolName);
 
         String actualJson = given()
                 .contentType("application/json")
                 .accept("application/json, text/event-stream")
                 .header("Mcp-Protocol-Version", "2026-07-28")
-                .header("Mcp-Method", "resources/read")
-                .header("Mcp-Name", resourceUri)
+                .header("Mcp-Method", "tools/call")
+                .header("Mcp-Name", toolName)
                 .body(requestJson)
                 .when()
                 .post("/mcp")
@@ -50,21 +54,19 @@ class RuntimeMcpResourceIntegrationTest extends AbstractBaseIntegration {
                 .response()
                 .asPrettyString();
 
-        // Remove _meta and other fields not in expected JSON for comparison
+        // Use strict comparison but only check the important fields
         String expectedJson = """
                 {
                      "jsonrpc": "2.0",
                      "id": "%s",
                      "result": {
-                         "contents": [
+                         "content": [
                              {
-                                 "uri": "info://runtime",
-                                 "mimeType": "text/plain",
-                                 "text": "Stateless HTTP MCP | Java 25.0.5.1+1-b635.102"
+                                 "type": "text",
+                                 "text": "Created ticket with title: Test Ticket Title and description: This is a test ticket description"
                              }
                          ],
-                         "ttlMs": 0,
-                         "cacheScope": "private",
+                         "isError": false,
                          "resultType": "complete",
                          "_meta": {
                              "io.modelcontextprotocol/serverInfo": {
@@ -80,14 +82,19 @@ class RuntimeMcpResourceIntegrationTest extends AbstractBaseIntegration {
     }
 
     @Test
-    void testRuntimeMcpResourceList() throws Exception {
+    void testGetTicketInfo() throws Exception {
         String requestId = UUID.randomUUID().toString();
+        String toolName = "getTicketInfo";
         String requestJson = """
                 {
                     "jsonrpc": "2.0",
                     "id": "%s",
-                    "method": "resources/list",
+                    "method": "tools/call",
                     "params": {
+                      "name": "%s",
+                      "arguments": {
+                        "ticketId": "12abc"
+                      },
                       "_meta": {
                         "io.modelcontextprotocol/protocolVersion": "2026-07-28",
                         "io.modelcontextprotocol/clientInfo": {
@@ -97,14 +104,15 @@ class RuntimeMcpResourceIntegrationTest extends AbstractBaseIntegration {
                         "io.modelcontextprotocol/clientCapabilities": {}
                       }
                     }
-                }
-                """.formatted(requestId);
+                  }
+                """.formatted(requestId, toolName);
 
         String actualJson = given()
                 .contentType("application/json")
                 .accept("application/json, text/event-stream")
                 .header("Mcp-Protocol-Version", "2026-07-28")
-                .header("Mcp-Method", "resources/list")
+                .header("Mcp-Method", "tools/call")
+                .header("Mcp-Name", toolName)
                 .body(requestJson)
                 .when()
                 .post("/mcp")
@@ -115,22 +123,17 @@ class RuntimeMcpResourceIntegrationTest extends AbstractBaseIntegration {
                 .response()
                 .asPrettyString();
 
-        // Remove _meta and other fields not in expected JSON for comparison
+        // Use strict comparison but only check the important fields
         String expectedJson = """
                 {
                      "jsonrpc": "2.0",
                      "id": "%s",
                      "result": {
-                         "resources": [
-                             {
-                                 "uri": "info://runtime",
-                                 "name": "Runtime Info",
-                                 "description": "Java and Spring AI runtime summary",
-                                 "mimeType": "text/plain"
-                             }
-                         ],
-                         "ttlMs": 0,
-                         "cacheScope": "private",
+                         "structuredContent": {
+                             "ticketId": "12abc",
+                             "ticketName": "ticket-name-12abc"
+                         },
+                         "isError": false,
                          "resultType": "complete",
                          "_meta": {
                              "io.modelcontextprotocol/serverInfo": {
@@ -142,6 +145,6 @@ class RuntimeMcpResourceIntegrationTest extends AbstractBaseIntegration {
                  }
                 """.formatted(requestId);
 
-        JSONAssert.assertEquals(expectedJson, actualJson, JSONCompareMode.NON_EXTENSIBLE);
+        JSONAssert.assertEquals(expectedJson, actualJson, JSONCompareMode.LENIENT);
     }
 }

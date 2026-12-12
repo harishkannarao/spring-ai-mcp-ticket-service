@@ -1,7 +1,7 @@
 package com.harishkannarao.ai.mcp.ticket.integration;
 
 import ch.qos.logback.classic.Level;
-import com.harishkannarao.ai.mcp.ticket.AbstractBaseIntegration;
+import com.harishkannarao.ai.mcp.ticket.AbstractBaseIT;
 import com.harishkannarao.ai.mcp.ticket.config.McpTransportContextConfig;
 import com.harishkannarao.ai.mcp.ticket.tool.TicketBookingMcpService;
 import com.harishkannarao.ai.mcp.ticket.util.LogbackTestListAppender;
@@ -18,7 +18,7 @@ import static com.harishkannarao.ai.mcp.ticket.config.McpTransportContextConfig.
 import static io.restassured.RestAssured.given;
 import static org.assertj.core.api.Assertions.assertThat;
 
-class TicketBookingMcpServiceIntegrationTest extends AbstractBaseIntegration {
+class TicketBookingMcpServiceIT extends AbstractBaseIT {
 
     private final LogbackTestListAppender appender = new LogbackTestListAppender(
             TicketBookingMcpService.class.getName(), Level.INFO);

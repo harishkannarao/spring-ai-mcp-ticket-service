@@ -1,20 +1,17 @@
 package com.harishkannarao.ai.mcp.ticket.integration;
 
-import com.harishkannarao.ai.mcp.ticket.AbstractBaseIntegration;
+import com.harishkannarao.ai.mcp.ticket.AbstractBaseIT;
 import org.junit.jupiter.api.Test;
 import org.skyscreamer.jsonassert.JSONAssert;
 import org.skyscreamer.jsonassert.JSONCompareMode;
 
-import java.io.IOException;
 import java.nio.file.Files;
-import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.UUID;
 
 import static io.restassured.RestAssured.given;
-import static org.hamcrest.Matchers.*;
 
-class McpToolListIntegrationTest extends AbstractBaseIntegration {
+class McpToolListIT extends AbstractBaseIT {
 
     @Test
     void testRuntimeMcpToolList() throws Exception {

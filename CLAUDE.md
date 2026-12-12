@@ -11,17 +11,22 @@ To execute Maven commands, use the Maven wrapper script instead of installing Ma
 
 ```bash
 # To compile the project
-./mvnw clean compile
+./mvnw clean install -DskipTests -DskipITs
 ```
 
 ```bash
-# To run tests
-./mvnw test
+# To run unit tests
+./mvnw clean test
+```
+
+```bash
+# To run integration tests
+./mvnw clean verify -DskipTests
 ```
 
 ```bash
 # To build the project
-./mvnw clean package
+./mvnw clean install
 ```
 
 ```bash

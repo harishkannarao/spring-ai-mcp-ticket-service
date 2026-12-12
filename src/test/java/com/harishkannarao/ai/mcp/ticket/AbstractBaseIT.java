@@ -12,7 +12,7 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.util.TestSocketUtils;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.DEFINED_PORT)
-public abstract class AbstractBaseIntegration {
+public abstract class AbstractBaseIT {
     @Value("${server.port}")
     private int port;
 

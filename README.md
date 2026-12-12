@@ -3,15 +3,28 @@
 Java version 25
 
 ### Run the build
+Run the unit and integration tests
 
 ```bash
 ./mvnw clean install
 ```
 
+### Run only the unit tests
+
+```bash
+./mvnw clean install -DskipITs
+```
+
+### Run only the integration tests
+
+```bash
+./mvnw clean install -DskipTests
+```
+
 ### Compile the project
 
 ```bash
-./mvnw clean install -DskipTests=true
+./mvnw clean install -DskipTests -DskipITs
 ```
 
 ### Run the application
