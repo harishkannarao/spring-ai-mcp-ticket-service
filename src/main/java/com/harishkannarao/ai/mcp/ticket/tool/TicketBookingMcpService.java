@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.stream.IntStream;
 
 import static com.harishkannarao.ai.mcp.ticket.config.McpTransportContextConfig.CORRELATION_ID_KEY;
@@ -29,7 +30,7 @@ public class TicketBookingMcpService {
         try {
             String correlationId = Optional.ofNullable(context.get(CORRELATION_ID_KEY))
                     .map(String::valueOf)
-                    .orElse(null);
+                    .orElseGet(() -> UUID.randomUUID().toString());
             MDC.put(CORRELATION_ID_KEY, correlationId);
             log.info("Processing bookTicket {}", bookTicketRequest);
             if (bookTicketRequest.count() <= 0) {
