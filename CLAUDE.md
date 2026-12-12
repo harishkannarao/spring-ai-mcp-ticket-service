@@ -15,13 +15,23 @@ To execute Maven commands, use the Maven wrapper script instead of installing Ma
 ```
 
 ```bash
-# To run unit tests
+# To run all unit tests
 ./mvnw clean test
 ```
 
 ```bash
-# To run integration tests
+# To run single unit tests
+./mvnw clean test -Dtest=SampleTest#testSomething
+```
+
+```bash
+# To run all integration tests
 ./mvnw clean verify -DskipTests
+```
+
+```bash
+# To run single integration tests
+./mvnw clean verify -DskipTests -Dit.test=SampleIT#testSomeIntegration
 ```
 
 ```bash
