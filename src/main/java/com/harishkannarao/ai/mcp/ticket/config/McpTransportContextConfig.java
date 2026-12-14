@@ -16,11 +16,11 @@ public class McpTransportContextConfig {
     @Bean
     public McpTransportContextExtractor<ServerRequest> mcpTransportContextExtractor() {
         return (ServerRequest request) -> {
-            String clientId = request.headers().firstHeader(CORRELATION_ID_HEADER);
-            if (clientId == null || clientId.isBlank()) {
+            String correlationId = request.headers().firstHeader(CORRELATION_ID_HEADER);
+            if (correlationId == null || correlationId.isBlank()) {
                 return McpTransportContext.EMPTY;
             }
-            return McpTransportContext.create(Map.of(CORRELATION_ID_KEY, clientId));
+            return McpTransportContext.create(Map.of(CORRELATION_ID_KEY, correlationId));
         };
     }
 }
