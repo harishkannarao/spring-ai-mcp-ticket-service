@@ -9,13 +9,19 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.util.TestSocketUtils;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.DEFINED_PORT)
+@TestPropertySource(
+        properties = {
+                "server.servlet.context-path=/"
+        }
+)
 public abstract class AbstractBaseIT {
     @Value("${server.port}")
     private int port;
-    @Value("${server.servlet.context-path:/}")
+    @Value("${server.servlet.context-path}")
     private String contextPath;
 
     @DynamicPropertySource

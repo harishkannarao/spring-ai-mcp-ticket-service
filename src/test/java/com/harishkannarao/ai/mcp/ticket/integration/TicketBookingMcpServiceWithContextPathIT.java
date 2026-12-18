@@ -121,7 +121,7 @@ class TicketBookingMcpServiceWithContextPathIT extends AbstractBaseWithContextPa
                 .anySatisfy(log -> {
                     assertThat(log.getFormattedMessage())
                             .contains("req=")
-                            .contains(CONTEXT_PATH)
+                            .contains("/test-context-path")
                             .contains(requestId);
                     assertThat(log.getMDCPropertyMap()).containsEntry(CORRELATION_ID_KEY, correlationId);
                 });
