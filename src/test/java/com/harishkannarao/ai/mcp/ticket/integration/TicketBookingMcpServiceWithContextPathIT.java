@@ -1,0 +1,129 @@
+package com.harishkannarao.ai.mcp.ticket.integration;
+
+import ch.qos.logback.classic.Level;
+import com.harishkannarao.ai.mcp.ticket.AbstractBaseWithContextPathIT;
+import com.harishkannarao.ai.mcp.ticket.filter.ContentCachingLoggingFilter;
+import com.harishkannarao.ai.mcp.ticket.tool.TicketBookingMcpService;
+import com.harishkannarao.ai.mcp.ticket.util.LogbackTestListAppender;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.skyscreamer.jsonassert.JSONAssert;
+import org.skyscreamer.jsonassert.JSONCompareMode;
+
+import java.util.UUID;
+
+import static com.harishkannarao.ai.mcp.ticket.filter.ContentCachingLoggingFilter.CORRELATION_ID_HEADER;
+import static com.harishkannarao.ai.mcp.ticket.filter.ContentCachingLoggingFilter.CORRELATION_ID_KEY;
+import static io.restassured.RestAssured.given;
+import static org.assertj.core.api.Assertions.assertThat;
+
+class TicketBookingMcpServiceWithContextPathIT extends AbstractBaseWithContextPathIT {
+
+    private final LogbackTestListAppender mcpAppender = new LogbackTestListAppender(
+            TicketBookingMcpService.class.getName(), Level.INFO);
+    private final LogbackTestListAppender filterAppender = new LogbackTestListAppender(
+            ContentCachingLoggingFilter.class.getName(), Level.INFO);
+
+    @BeforeEach
+    void setUp() {
+        mcpAppender.startLogsCapture();
+        filterAppender.startLogsCapture();
+    }
+
+    @AfterEach
+    void tearDown() {
+        mcpAppender.stopLogsCapture();
+        filterAppender.stopLogsCapture();
+    }
+
+    @Test
+    void testBookTicket_withOptionalFields() throws Exception {
+        String requestId = UUID.randomUUID().toString();
+        String toolName = "bookTicket";
+        String requestJson = """
+                {
+                    "jsonrpc": "2.0",
+                    "id": "%s",
+                    "method": "tools/call",
+                    "params": {
+                      "name": "%s",
+                      "arguments": {
+                        "bookTicketRequest": {
+                          "movieName": "test-movie-name",
+                          "count": 3,
+                          "seatPreference": "standard seat"
+                        }
+                      },
+                      "_meta": {
+                        "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                        "io.modelcontextprotocol/clientInfo": {
+                          "name": "rest-assured-client",
+                          "version": "1.0.0"
+                        },
+                        "io.modelcontextprotocol/clientCapabilities": {}
+                      }
+                    }
+                  }
+                """.formatted(requestId, toolName);
+
+        String correlationId = UUID.randomUUID().toString();
+        String actualJson = given()
+                .contentType("application/json")
+                .accept("application/json, text/event-stream")
+                .header(CORRELATION_ID_HEADER, correlationId)
+                .header("Mcp-Protocol-Version", "2026-07-28")
+                .header("Mcp-Method", "tools/call")
+                .header("Mcp-Name", toolName)
+                .body(requestJson)
+                .when()
+                .post("/mcp")
+                .then()
+                .statusCode(200)
+                .and()
+                .extract()
+                .response()
+                .asPrettyString();
+
+        // Use lenient comparison to only check the important fields
+        String expectedJson = """
+                {
+                     "jsonrpc": "2.0",
+                     "id": "%s",
+                     "result": {
+                         "structuredContent": {
+                             "booked": true,
+                             "seats": ["TES-S-1", "TES-S-2", "TES-S-3"]
+                         },
+                         "isError": false,
+                         "resultType": "complete",
+                         "_meta": {
+                             "io.modelcontextprotocol/serverInfo": {
+                                 "name": "modern-spec-mcp-server",
+                                 "version": "1.0.0"
+                             }
+                         }
+                     }
+                 }
+                """.formatted(requestId);
+
+        JSONAssert.assertEquals(expectedJson, actualJson, JSONCompareMode.LENIENT);
+
+        assertThat(mcpAppender.getLogs())
+                .anySatisfy(log -> {
+                    assertThat(log.getFormattedMessage())
+                            .contains("Processing bookTicket")
+                            .contains("correlationId")
+                            .contains(correlationId);
+                    assertThat(log.getMDCPropertyMap()).containsEntry(CORRELATION_ID_KEY, correlationId);
+                });
+        assertThat(filterAppender.getLogs())
+                .anySatisfy(log -> {
+                    assertThat(log.getFormattedMessage())
+                            .contains("req=")
+                            .contains(CONTEXT_PATH)
+                            .contains(requestId);
+                    assertThat(log.getMDCPropertyMap()).containsEntry(CORRELATION_ID_KEY, correlationId);
+                });
+    }
+}

@@ -2,7 +2,7 @@ package com.harishkannarao.ai.mcp.ticket.integration;
 
 import ch.qos.logback.classic.Level;
 import com.harishkannarao.ai.mcp.ticket.AbstractBaseIT;
-import com.harishkannarao.ai.mcp.ticket.config.McpTransportContextConfig;
+import com.harishkannarao.ai.mcp.ticket.filter.ContentCachingLoggingFilter;
 import com.harishkannarao.ai.mcp.ticket.tool.TicketBookingMcpService;
 import com.harishkannarao.ai.mcp.ticket.util.LogbackTestListAppender;
 import org.junit.jupiter.api.AfterEach;
@@ -20,17 +20,21 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class TicketBookingMcpServiceIT extends AbstractBaseIT {
 
-    private final LogbackTestListAppender appender = new LogbackTestListAppender(
+    private final LogbackTestListAppender mcpAppender = new LogbackTestListAppender(
             TicketBookingMcpService.class.getName(), Level.INFO);
+    private final LogbackTestListAppender filterAppender = new LogbackTestListAppender(
+            ContentCachingLoggingFilter.class.getName(), Level.INFO);
 
     @BeforeEach
     void setUp() {
-        appender.startLogsCapture();
+        mcpAppender.startLogsCapture();
+        filterAppender.startLogsCapture();
     }
 
     @AfterEach
     void tearDown() {
-        appender.stopLogsCapture();
+        mcpAppender.stopLogsCapture();
+        filterAppender.stopLogsCapture();
     }
 
     @Test
@@ -105,12 +109,19 @@ class TicketBookingMcpServiceIT extends AbstractBaseIT {
 
         JSONAssert.assertEquals(expectedJson, actualJson, JSONCompareMode.LENIENT);
 
-        assertThat(appender.getLogs())
+        assertThat(mcpAppender.getLogs())
                 .anySatisfy(log -> {
                     assertThat(log.getFormattedMessage())
                             .contains("Processing bookTicket")
                             .contains("correlationId")
                             .contains(correlationId);
+                    assertThat(log.getMDCPropertyMap()).containsEntry(CORRELATION_ID_KEY, correlationId);
+                });
+        assertThat(filterAppender.getLogs())
+                .anySatisfy(log -> {
+                    assertThat(log.getFormattedMessage())
+                            .contains("req=")
+                            .contains(requestId);
                     assertThat(log.getMDCPropertyMap()).containsEntry(CORRELATION_ID_KEY, correlationId);
                 });
     }
@@ -184,7 +195,7 @@ class TicketBookingMcpServiceIT extends AbstractBaseIT {
 
         JSONAssert.assertEquals(expectedJson, actualJson, JSONCompareMode.LENIENT);
 
-        assertThat(appender.getLogs())
+        assertThat(mcpAppender.getLogs())
                 .anySatisfy(log -> {
                     assertThat(log.getMDCPropertyMap()).containsKey(CORRELATION_ID_KEY);
                     String mdcCorrelationId = log.getMDCPropertyMap().get(CORRELATION_ID_KEY);
