@@ -1,3 +1,6 @@
+server:
+  servlet:
+    context-path: '/'
 spring:
   application:
     name: spring-ai-mcp-ticket-service

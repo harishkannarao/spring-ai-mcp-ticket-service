@@ -15,6 +15,8 @@ import org.springframework.test.util.TestSocketUtils;
 public abstract class AbstractBaseIT {
     @Value("${server.port}")
     private int port;
+    @Value("${server.servlet.context-path}")
+    private String contextPath;
 
     @DynamicPropertySource
     static void configureProperties(DynamicPropertyRegistry registry) {
@@ -25,7 +27,7 @@ public abstract class AbstractBaseIT {
     @BeforeEach
     void setUp() {
         RestAssured.port = port;
-        RestAssured.basePath = "";
+        RestAssured.basePath = contextPath;
 
         RestAssured.replaceFiltersWith(
                 new RequestLoggingFilter(LogDetail.ALL),
