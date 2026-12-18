@@ -8,16 +8,16 @@ import org.springframework.web.servlet.function.ServerRequest;
 
 import java.util.Map;
 
+import static com.harishkannarao.ai.mcp.ticket.filter.ContentCachingLoggingFilter.CORRELATION_ID_KEY;
+
 @Configuration
 public class McpTransportContextConfig {
-    public static final String CORRELATION_ID_KEY = "correlationId";
-    public static final String CORRELATION_ID_HEADER = "X-Correlation-Id";
 
     @Bean
     public McpTransportContextExtractor<ServerRequest> mcpTransportContextExtractor() {
         return (ServerRequest request) -> {
-            String correlationId = request.headers().firstHeader(CORRELATION_ID_HEADER);
-            if (correlationId == null || correlationId.isBlank()) {
+            Object correlationId = request.servletRequest().getAttribute(CORRELATION_ID_KEY);
+            if (correlationId == null || String.valueOf(correlationId).isBlank()) {
                 return McpTransportContext.EMPTY;
             }
             return McpTransportContext.create(Map.of(CORRELATION_ID_KEY, correlationId));

@@ -1,7 +1,6 @@
 package com.harishkannarao.ai.mcp.ticket.tool;
 
 import ch.qos.logback.classic.Level;
-import com.harishkannarao.ai.mcp.ticket.config.McpTransportContextConfig;
 import com.harishkannarao.ai.mcp.ticket.dto.BookTicketRequest;
 import com.harishkannarao.ai.mcp.ticket.dto.BookTicketResponse;
 import com.harishkannarao.ai.mcp.ticket.util.LogbackTestListAppender;
@@ -13,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import java.util.Map;
 import java.util.UUID;
 
+import static com.harishkannarao.ai.mcp.ticket.filter.ContentCachingLoggingFilter.CORRELATION_ID_KEY;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class TicketBookingMcpServiceTest {
@@ -71,9 +71,8 @@ class TicketBookingMcpServiceTest {
         // Given
         String movieName = "Inception";
         int count = 2;
-        String seatPreference = null;
-        
-        BookTicketRequest request = new BookTicketRequest(movieName, count, seatPreference);
+
+        BookTicketRequest request = new BookTicketRequest(movieName, count, null);
         
         // When
         BookTicketResponse result = ticketService.bookTicket(request, McpTransportContext.EMPTY);
@@ -111,7 +110,7 @@ class TicketBookingMcpServiceTest {
         String correlationId = UUID.randomUUID().toString();
         
         BookTicketRequest request = new BookTicketRequest(movieName, count, seatPreference);
-        McpTransportContext context = McpTransportContext.create(Map.of(McpTransportContextConfig.CORRELATION_ID_KEY, correlationId));
+        McpTransportContext context = McpTransportContext.create(Map.of(CORRELATION_ID_KEY, correlationId));
         
         // When
         BookTicketResponse result = ticketService.bookTicket(request, context);
@@ -120,37 +119,11 @@ class TicketBookingMcpServiceTest {
         assertThat(result.booked()).isTrue();
         assertThat(result.seats()).hasSize(3);
         
-        // Verify correlation ID is set in MDC
+        // Verify correlation ID
         assertThat(appender.getLogs())
-                .anySatisfy(log -> {
-                    assertThat(log.getMDCPropertyMap()).containsEntry(McpTransportContextConfig.CORRELATION_ID_KEY, correlationId);
-                });
-    }
-
-    @Test
-    void bookTicketShouldGenerateNewCorrelationIdInMdcWhenNotProvidedInContext() {
-        // Given
-        String movieName = "The Matrix";
-        int count = 3;
-        String seatPreference = "premium";
-        
-        BookTicketRequest request = new BookTicketRequest(movieName, count, seatPreference);
-        
-        // When
-        BookTicketResponse result = ticketService.bookTicket(request, McpTransportContext.EMPTY);
-        
-        // Then
-        assertThat(result.booked()).isTrue();
-        assertThat(result.seats()).hasSize(3);
-        
-        // Verify that a correlation ID was generated and set in MDC
-        assertThat(appender.getLogs())
-                .anySatisfy(log -> {
-                    assertThat(log.getMDCPropertyMap()).containsKey(McpTransportContextConfig.CORRELATION_ID_KEY);
-                    String mdcCorrelationId = log.getMDCPropertyMap().get(McpTransportContextConfig.CORRELATION_ID_KEY);
-                    assertThat(mdcCorrelationId).isNotNull();
-                    // Should be a valid UUID format
-                    assertThat(mdcCorrelationId).matches("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$");
-                });
+                .anySatisfy(log -> assertThat(log.getFormattedMessage())
+                        .contains("Processing bookTicket")
+                        .contains("correlationId")
+                        .contains(correlationId));
     }
 }

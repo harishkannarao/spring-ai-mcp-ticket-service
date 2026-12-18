@@ -13,8 +13,8 @@ import org.skyscreamer.jsonassert.JSONCompareMode;
 
 import java.util.UUID;
 
-import static com.harishkannarao.ai.mcp.ticket.config.McpTransportContextConfig.CORRELATION_ID_HEADER;
-import static com.harishkannarao.ai.mcp.ticket.config.McpTransportContextConfig.CORRELATION_ID_KEY;
+import static com.harishkannarao.ai.mcp.ticket.filter.ContentCachingLoggingFilter.CORRELATION_ID_HEADER;
+import static com.harishkannarao.ai.mcp.ticket.filter.ContentCachingLoggingFilter.CORRELATION_ID_KEY;
 import static io.restassured.RestAssured.given;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -107,6 +107,10 @@ class TicketBookingMcpServiceIT extends AbstractBaseIT {
 
         assertThat(appender.getLogs())
                 .anySatisfy(log -> {
+                    assertThat(log.getFormattedMessage())
+                            .contains("Processing bookTicket")
+                            .contains("correlationId")
+                            .contains(correlationId);
                     assertThat(log.getMDCPropertyMap()).containsEntry(CORRELATION_ID_KEY, correlationId);
                 });
     }
@@ -182,11 +186,16 @@ class TicketBookingMcpServiceIT extends AbstractBaseIT {
 
         assertThat(appender.getLogs())
                 .anySatisfy(log -> {
-                    assertThat(log.getMDCPropertyMap()).containsKey(McpTransportContextConfig.CORRELATION_ID_KEY);
-                    String mdcCorrelationId = log.getMDCPropertyMap().get(McpTransportContextConfig.CORRELATION_ID_KEY);
+                    assertThat(log.getMDCPropertyMap()).containsKey(CORRELATION_ID_KEY);
+                    String mdcCorrelationId = log.getMDCPropertyMap().get(CORRELATION_ID_KEY);
                     assertThat(mdcCorrelationId).isNotNull();
                     // Should be a valid UUID format
                     assertThat(mdcCorrelationId).matches("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$");
+
+                    assertThat(log.getFormattedMessage())
+                            .contains("Processing bookTicket")
+                            .contains("correlationId")
+                            .contains(mdcCorrelationId);
                 });
     }
 
