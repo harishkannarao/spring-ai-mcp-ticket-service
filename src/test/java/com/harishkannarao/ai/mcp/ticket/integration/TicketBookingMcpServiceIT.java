@@ -263,4 +263,78 @@ class TicketBookingMcpServiceIT extends AbstractBaseIT {
 
         JSONAssert.assertEquals(expectedJson, actualJson, JSONCompareMode.LENIENT);
     }
+
+    @Test
+    void testBookTicketWithNegativeCount_returnsError() throws Exception {
+        String requestId = UUID.randomUUID().toString();
+        String toolName = "bookTicket";
+        int count = -1;
+        String requestJson = """
+                {
+                    "jsonrpc": "2.0",
+                    "id": "%s",
+                    "method": "tools/call",
+                    "params": {
+                      "name": "%s",
+                      "arguments": {
+                        "bookTicketRequest": {
+                          "movieName": "testMovie",
+                          "count": %s,
+                          "seatPreference": "standard"
+                        }
+                      },
+                      "_meta": {
+                        "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                        "io.modelcontextprotocol/clientInfo": {
+                          "name": "rest-assured-client",
+                          "version": "1.0.0"
+                        },
+                        "io.modelcontextprotocol/clientCapabilities": {}
+                      }
+                    }
+                  }
+                """.formatted(requestId, toolName, count);
+
+        String actualJson = given()
+                .contentType("application/json")
+                .accept("application/json, text/event-stream")
+                .header("Mcp-Protocol-Version", "2026-07-28")
+                .header("Mcp-Method", "tools/call")
+                .header("Mcp-Name", toolName)
+                .body(requestJson)
+                .when()
+                .post("/mcp")
+                .then()
+                .statusCode(200)
+                .and()
+                .extract()
+                .response()
+                .asPrettyString();
+
+        // Use lenient comparison to only check the important fields
+        String expectedJson = """
+                {
+                      "jsonrpc": "2.0",
+                      "id": "%s",
+                      "result": {
+                          "content": [
+                              {
+                                  "type": "text",
+                                  "text": "Invalid count %s\\nInvalid count %s"
+                              }
+                          ],
+                          "isError": true,
+                          "resultType": "complete",
+                          "_meta": {
+                              "io.modelcontextprotocol/serverInfo": {
+                                  "name": "modern-spec-mcp-server",
+                                  "version": "1.0.0"
+                              }
+                          }
+                      }
+                  }
+                """.formatted(requestId, count, count);
+
+        JSONAssert.assertEquals(expectedJson, actualJson, JSONCompareMode.LENIENT);
+    }
 }

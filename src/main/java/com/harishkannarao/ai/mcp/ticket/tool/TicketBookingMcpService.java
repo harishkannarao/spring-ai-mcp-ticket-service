@@ -23,19 +23,26 @@ public class TicketBookingMcpService {
     public BookTicketResponse bookTicket(
             @McpToolParam(description = "Structured order request containing movieName, count and seatPreference")
             BookTicketRequest bookTicketRequest, McpTransportContext context) {
-        log.info("Processing bookTicket {} with correlationId {}", bookTicketRequest, context.get(CORRELATION_ID_KEY));
-        if (bookTicketRequest.count() <= 0) {
-            return new BookTicketResponse(false, List.of());
+        try {
+            log.info("Processing bookTicket {} with correlationId {}", bookTicketRequest, context.get(CORRELATION_ID_KEY));
+            if (bookTicketRequest.count() < 0) {
+                throw new IllegalArgumentException("Invalid count " + bookTicketRequest.count());
+            } else if (bookTicketRequest.count() == 0) {
+                return new BookTicketResponse(false, List.of());
+            }
+
+            // Generate seat numbers for the booked tickets
+            List<String> seats = IntStream.range(0, bookTicketRequest.count())
+                    .mapToObj(i -> String.format("%s-%s-%d",
+                            bookTicketRequest.movieName().substring(0, Math.min(3, bookTicketRequest.movieName().length())).toUpperCase(),
+                            bookTicketRequest.seatPreference() != null ? bookTicketRequest.seatPreference().substring(0, 1).toUpperCase() : "S",
+                            i + 1))
+                    .toList();
+
+            return new BookTicketResponse(true, seats);
+        } catch (Exception e) {
+            log.error(e.getMessage(), e);
+            throw e;
         }
-
-        // Generate seat numbers for the booked tickets
-        List<String> seats = IntStream.range(0, bookTicketRequest.count())
-                .mapToObj(i -> String.format("%s-%s-%d",
-                        bookTicketRequest.movieName().substring(0, Math.min(3, bookTicketRequest.movieName().length())).toUpperCase(),
-                        bookTicketRequest.seatPreference() != null ? bookTicketRequest.seatPreference().substring(0, 1).toUpperCase() : "S",
-                        i + 1))
-                .toList();
-
-        return new BookTicketResponse(true, seats);
     }
 }

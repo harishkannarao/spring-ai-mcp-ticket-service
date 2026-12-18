@@ -8,12 +8,15 @@ import io.modelcontextprotocol.common.McpTransportContext;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.util.Map;
 import java.util.UUID;
 
 import static com.harishkannarao.ai.mcp.ticket.filter.ContentCachingLoggingFilter.CORRELATION_ID_KEY;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class TicketBookingMcpServiceTest {
 
@@ -50,7 +53,7 @@ class TicketBookingMcpServiceTest {
     }
 
     @Test
-    void bookTicketShouldReturnBookedFalseAndEmptySeatListWhenCountIsZeroOrNegative() {
+    void bookTicketShouldReturnBookedFalseAndEmptySeatListWhenCountIsZero() {
         // Given
         String movieName = "The Matrix";
         int count = 0;
@@ -64,6 +67,22 @@ class TicketBookingMcpServiceTest {
         // Then
         assertThat(result.booked()).isFalse();
         assertThat(result.seats()).isEmpty();
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {-1, -5, -10})
+    void bookTicketShouldThrowIllegalArgumentExceptionWhenCountIsNegative(int negativeCount) {
+        // Given
+        String movieName = "The Matrix";
+        String seatPreference = "standard";
+        
+        BookTicketRequest request = new BookTicketRequest(movieName, negativeCount, seatPreference);
+        
+        // When & Then
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> 
+            ticketService.bookTicket(request, McpTransportContext.EMPTY));
+        
+        assertThat(exception.getMessage()).contains("Invalid count " + negativeCount);
     }
 
     @Test
