@@ -1,0 +1,88 @@
+{
+  "jsonrpc": "2.0",
+  "id": "%s",
+  "result": {
+    "tools": [
+      {
+        "name": "createTicket",
+        "title": "createTicket",
+        "description": "Create a new ticket",
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string",
+              "description": "The title of the new ticket"
+            },
+            "description": {
+              "type": "string",
+              "description": "The detailed description of the ticket"
+            }
+          },
+          "required": [
+            "title",
+            "description"
+          ]
+        },
+        "annotations": {
+          "title": "",
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        }
+      },
+      {
+        "name": "getTicketInfo",
+        "title": "getTicketInfo",
+        "description": "Get ticket information by ticket ID",
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "ticketId": {
+              "type": "string",
+              "description": "The unique identifier of the ticket to retrieve"
+            }
+          },
+          "required": [
+            "ticketId"
+          ]
+        },
+        "outputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "ticketId": {
+              "type": "string"
+            },
+            "ticketName": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "ticketId",
+            "ticketName"
+          ]
+        },
+        "annotations": {
+          "title": "",
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        }
+      }
+    ],
+    "ttlMs": 0,
+    "cacheScope": "private",
+    "resultType": "complete",
+    "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+        "name": "modern-spec-mcp-server",
+        "version": "1.0.0"
+      }
+    }
+  }
+}

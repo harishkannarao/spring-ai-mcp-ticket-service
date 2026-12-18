@@ -17,3 +17,7 @@ logging:
   structured:
     format:
       console: 'ecs'
+app:
+  feature:
+    booking:
+      enabled: true

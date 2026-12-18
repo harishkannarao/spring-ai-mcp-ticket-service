@@ -1,0 +1,4 @@
+app:
+  feature:
+    booking:
+      enabled: false
