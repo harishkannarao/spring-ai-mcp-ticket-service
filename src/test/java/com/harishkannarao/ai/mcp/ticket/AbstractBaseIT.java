@@ -15,7 +15,7 @@ import org.springframework.test.util.TestSocketUtils;
 public abstract class AbstractBaseIT {
     @Value("${server.port}")
     private int port;
-    @Value("${server.servlet.context-path}")
+    @Value("${server.servlet.context-path:/}")
     private String contextPath;
 
     @DynamicPropertySource
