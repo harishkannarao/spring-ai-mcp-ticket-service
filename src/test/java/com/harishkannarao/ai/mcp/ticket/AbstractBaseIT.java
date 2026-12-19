@@ -28,8 +28,7 @@ public abstract class AbstractBaseIT {
 
     @BeforeEach
     void setUp() {
-        RestAssured.port = port;
-        RestAssured.basePath = contextPath;
+        RestAssured.baseURI = "http://localhost:" + port + contextPath;
 
         RestAssured.replaceFiltersWith(
                 new RequestLoggingFilter(LogDetail.ALL),
