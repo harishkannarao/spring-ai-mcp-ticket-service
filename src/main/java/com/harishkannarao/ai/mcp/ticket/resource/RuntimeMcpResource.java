@@ -11,6 +11,6 @@ public class RuntimeMcpResource {
             description = "Java and Spring AI runtime summary"
     )
     public String runtimeInfo() {
-        return "Stateless HTTP MCP | Java " + Runtime.version();
+        return "Stateless HTTP MCP | Java";
     }
 }

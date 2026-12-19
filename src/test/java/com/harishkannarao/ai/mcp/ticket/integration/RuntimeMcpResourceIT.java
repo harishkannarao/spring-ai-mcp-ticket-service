@@ -60,7 +60,7 @@ class RuntimeMcpResourceIT extends AbstractBaseIT {
                              {
                                  "uri": "info://runtime",
                                  "mimeType": "text/plain",
-                                 "text": "Stateless HTTP MCP | Java 25.0.5.1+1-b635.102"
+                                 "text": "Stateless HTTP MCP | Java"
                              }
                          ],
                          "ttlMs": 0,
