@@ -17,8 +17,8 @@ jobs:
       uses: actions/setup-java@v5
       with:
         java-version: '25'
-        java-package: jdk
-        architecture: x64
+        distribution: 'temurin'
+        cache: 'maven'
     - name: 'CI Build Command'
       timeout-minutes: 20
       run: |
