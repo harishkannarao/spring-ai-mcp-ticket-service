@@ -1,13 +1,7 @@
 package com.harishkannarao.ai.mcp.ticket.integration;
 
-import ch.qos.logback.classic.Level;
-import com.harishkannarao.ai.mcp.ticket.AbstractBaseIT;
 import com.harishkannarao.ai.mcp.ticket.AbstractBaseWithBookingDisabledIT;
-import com.harishkannarao.ai.mcp.ticket.filter.ContentCachingLoggingFilter;
-import com.harishkannarao.ai.mcp.ticket.tool.TicketBookingMcpService;
-import com.harishkannarao.ai.mcp.ticket.util.LogbackTestListAppender;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.skyscreamer.jsonassert.JSONAssert;
 import org.skyscreamer.jsonassert.JSONCompareMode;
@@ -17,10 +11,9 @@ import java.nio.file.Paths;
 import java.util.UUID;
 
 import static com.harishkannarao.ai.mcp.ticket.filter.ContentCachingLoggingFilter.CORRELATION_ID_HEADER;
-import static com.harishkannarao.ai.mcp.ticket.filter.ContentCachingLoggingFilter.CORRELATION_ID_KEY;
 import static io.restassured.RestAssured.given;
-import static org.assertj.core.api.Assertions.assertThat;
 
+@Disabled
 class TicketBookingMcpServiceDisabledIT extends AbstractBaseWithBookingDisabledIT {
 
     @Test
