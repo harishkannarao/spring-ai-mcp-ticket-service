@@ -1,7 +1,6 @@
 package com.harishkannarao.ai.mcp.ticket.integration;
 
 import com.harishkannarao.ai.mcp.ticket.AbstractBaseWithBookingDisabledIT;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.skyscreamer.jsonassert.JSONAssert;
 import org.skyscreamer.jsonassert.JSONCompareMode;
@@ -13,7 +12,6 @@ import java.util.UUID;
 import static com.harishkannarao.ai.mcp.ticket.filter.ContentCachingLoggingFilter.CORRELATION_ID_HEADER;
 import static io.restassured.RestAssured.given;
 
-@Disabled
 class TicketBookingMcpServiceDisabledIT extends AbstractBaseWithBookingDisabledIT {
 
     @Test

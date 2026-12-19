@@ -7,7 +7,6 @@ import com.harishkannarao.ai.mcp.ticket.tool.TicketBookingMcpService;
 import com.harishkannarao.ai.mcp.ticket.util.LogbackTestListAppender;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.skyscreamer.jsonassert.JSONAssert;
 import org.skyscreamer.jsonassert.JSONCompareMode;
@@ -19,7 +18,6 @@ import static com.harishkannarao.ai.mcp.ticket.filter.ContentCachingLoggingFilte
 import static io.restassured.RestAssured.given;
 import static org.assertj.core.api.Assertions.assertThat;
 
-@Disabled
 class TicketBookingMcpServiceWithContextPathIT extends AbstractBaseWithContextPathIT {
 
     private final LogbackTestListAppender mcpAppender = new LogbackTestListAppender(

@@ -6,4 +6,4 @@ set -e
 # Print the commands as it is executed. Useful for debugging
 set -x
 
-./mvnw clean install --batch-mode
+./mvnw clean install --batch-mode -DforkCount=1 -DreuseForks=true
