@@ -48,7 +48,7 @@ To execute Maven commands, use the Maven wrapper script instead of installing Ma
 The Maven wrapper (`mvnw`) ensures that everyone working on this project uses the same Maven version, avoiding compatibility issues. It automatically downloads and uses the correct Maven version specified in the project.
 
 ## Documentation
-For additional documentation and references, please see the [HELP.md](HELP.md) file which contains:
+For additional documentation and references, please see the [HELP.md](HELP.md) or [README.md](README.md) file which contains:
 - Reference documentation links
 - Guide references
 - Maven parent overrides information
