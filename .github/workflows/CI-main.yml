@@ -23,18 +23,17 @@ jobs:
       timeout-minutes: 20
       run: |
         ./ci-build.sh
-    - name: 'Generate test reports'
+    - name: 'Generate unit test reports'
       if: always()
       timeout-minutes: 20
       run: |
-        ./ci-generate-test-reports.sh
-    - name: 'Upload test report'
+        ./mvnw surefire-report:report-only
+    - name: 'Upload unit test report'
       if: always()
       uses: actions/upload-artifact@v4
       with:
         name: test-report
         path: |
-          **/target/reports/          # surefire.html + failsafe.html (+ js/css)
-          **/target/site/
+          ./target/reports/
         if-no-files-found: warn
         retention-days: 14
