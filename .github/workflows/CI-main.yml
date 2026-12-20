@@ -32,8 +32,7 @@ jobs:
       if: always()
       uses: actions/upload-artifact@v4
       with:
-        name: test-report
-        path: |
-          **/target/reports/**          # surefire.html + failsafe.html (+ js/css)
+        name: test-reports
+        path: test-reports/
         if-no-files-found: warn
         retention-days: 14
