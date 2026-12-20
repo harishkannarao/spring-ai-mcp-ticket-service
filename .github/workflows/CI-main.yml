@@ -34,7 +34,6 @@ jobs:
       with:
         name: test-report
         path: |
-          **/target/reports/          # surefire.html + failsafe.html (+ js/css)
-          **/target/site/
+          **/target/reports/**          # surefire.html + failsafe.html (+ js/css)
         if-no-files-found: warn
         retention-days: 14
