@@ -7,3 +7,5 @@ set -e
 set -x
 
 ./mvnw surefire-report:report-only surefire-report:failsafe-report-only
+
+find . -path '*/target/*' -name '*.html'
