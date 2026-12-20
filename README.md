@@ -2,6 +2,12 @@
 
 Java version 25
 
+### Additional tools needed
+
+- node / npx: latest version
+- Docker Engine / Podman / Colima: latest version
+- Docker Cli: latest version
+
 ### Run the build
 Run the unit and integration tests
 
@@ -43,6 +49,20 @@ Run the unit and integration tests
 
 ```bash
 ./mvnw spring-boot:run
+```
+
+#### Create a docker image
+
+```bash
+./mvnw clean install -DskipTests -DskipITs
+
+docker build --pull -t com.harishkannarao/spring-ai-mcp-ticket-service:latest -f Dockerfile target
+```
+
+#### Run using docker
+
+```bash
+docker run --rm -it --name spring-ai-mcp-ticket-service -p '8080:80' com.harishkannarao/spring-ai-mcp-ticket-service:latest
 ```
 
 ### Inspect mcp tools and resources
