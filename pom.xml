@@ -74,7 +74,7 @@
 					<execution>
 						<id>default</id>
 						<configuration>
-							<excludedGroups>booking-disabled | with-context-path</excludedGroups>
+							<excludedGroups>non-default</excludedGroups>
 						</configuration>
 						<goals>
 							<goal>integration-test</goal>
