@@ -15,10 +15,22 @@ Run the unit and integration tests
 ./mvnw clean install -DskipITs
 ```
 
+### Generate html report for unit tests
+
+```bash
+./mvnw surefire-report:report-only
+```
+
 ### Run only the integration tests
 
 ```bash
 ./mvnw clean install -DskipTests
+```
+
+### Generate html report for integration tests
+
+```bash
+./mvnw surefire-report:failsafe-report-only
 ```
 
 ### Compile the project
