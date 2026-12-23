@@ -306,8 +306,10 @@ class TicketBookingMcpServiceIT extends AbstractBaseIT {
                   }
                 """.formatted(requestId, toolName, count);
 
+        String correlationId = UUID.randomUUID().toString();
         String actualJson = given()
                 .contentType("application/json")
+                .header(CORRELATION_ID_HEADER, correlationId)
                 .accept("application/json, text/event-stream")
                 .header("Mcp-Protocol-Version", "2026-07-28")
                 .header("Mcp-Method", "tools/call")
@@ -347,5 +349,13 @@ class TicketBookingMcpServiceIT extends AbstractBaseIT {
                 """.formatted(requestId, count, count);
 
         JSONAssert.assertEquals(expectedJson, actualJson, JSONCompareMode.LENIENT);
+
+        assertThat(mcpAppender.getLogs())
+                .anySatisfy(log -> {
+                    String mdcCorrelationId = log.getMDCPropertyMap().get(CORRELATION_ID_KEY);
+                    assertThat(mdcCorrelationId).isEqualTo(correlationId);
+                    assertThat(log.getFormattedMessage())
+                            .contains("Invalid count");
+                });
     }
 }
