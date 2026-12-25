@@ -50,7 +50,12 @@ public class ContentCachingLoggingFilter extends OncePerRequestFilter {
             String reqBody = extractPayload(requestWrapper.getContentAsByteArray(), request.getCharacterEncoding());
             String resBody = extractPayload(responseWrapper.getContentAsByteArray(), response.getCharacterEncoding());
 
-            log.info("{} {} -> {} ({} ms) | req={} | res={}",
+            log.atInfo()
+                    .addKeyValue("status", responseWrapper.getStatus())
+                    .addKeyValue("latency", durationMs)
+                    .addKeyValue("reqMethod", request.getMethod())
+                    .addKeyValue("reqURI", request.getRequestURI())
+                    .log("{} {} -> {} ({} ms) | req={} | res={}",
                     request.getMethod(),
                     request.getRequestURI(),
                     responseWrapper.getStatus(),
