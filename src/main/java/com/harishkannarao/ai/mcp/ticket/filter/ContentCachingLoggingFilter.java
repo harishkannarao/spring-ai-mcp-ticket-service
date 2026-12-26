@@ -47,8 +47,8 @@ public class ContentCachingLoggingFilter extends OncePerRequestFilter {
             filterChain.doFilter(requestWrapper, responseWrapper);
         } finally {
             long durationMs = (System.nanoTime() - startNs) / 1_000_000;
-            String reqBody = extractPayload(requestWrapper.getContentAsByteArray(), request.getCharacterEncoding());
-            String resBody = extractPayload(responseWrapper.getContentAsByteArray(), response.getCharacterEncoding());
+            String reqBody = extractBody(requestWrapper.getContentAsByteArray(), request.getCharacterEncoding());
+            String resBody = extractBody(responseWrapper.getContentAsByteArray(), response.getCharacterEncoding());
 
             log.atInfo()
                     .addKeyValue("status", responseWrapper.getStatus())
@@ -68,11 +68,22 @@ public class ContentCachingLoggingFilter extends OncePerRequestFilter {
         }
     }
 
-    private String extractPayload(byte[] bytes, String encoding) {
+    private String extractBody(byte[] bytes, String encoding) {
         if (bytes == null || bytes.length == 0) {
-            return "";
+            return null;
         }
-        Charset charset = encoding != null ? Charset.forName(encoding) : StandardCharsets.UTF_8;
-        return new String(bytes, charset);
+        Charset charset = resolveCharset(encoding);
+        int len = Math.min(bytes.length, MAX_LOG_BYTES);
+        String text = new String(bytes, 0, len, charset);
+        return bytes.length > MAX_LOG_BYTES ? text + "...(truncated)" : text;
+    }
+
+    private Charset resolveCharset(String encoding) {
+        if (encoding == null || encoding.isBlank()) return StandardCharsets.UTF_8;
+        try {
+            return Charset.forName(encoding);
+        } catch (Exception ignored) {
+            return StandardCharsets.UTF_8;
+        }
     }
 }
