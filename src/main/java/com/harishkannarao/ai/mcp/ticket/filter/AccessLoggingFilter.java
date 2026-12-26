@@ -7,7 +7,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.jspecify.annotations.NonNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.slf4j.MDC;
 import org.springframework.web.filter.OncePerRequestFilter;
 import org.springframework.web.util.ContentCachingRequestWrapper;
 import org.springframework.web.util.ContentCachingResponseWrapper;
@@ -15,13 +14,9 @@ import org.springframework.web.util.ContentCachingResponseWrapper;
 import java.io.IOException;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
-import java.util.Objects;
-import java.util.UUID;
 
-public class ContentCachingLoggingFilter extends OncePerRequestFilter {
-    public static final String CORRELATION_ID_KEY = "correlationId";
-    public static final String CORRELATION_ID_HEADER = "X-Correlation-Id";
-    private static final Logger log = LoggerFactory.getLogger(ContentCachingLoggingFilter.class);
+public class AccessLoggingFilter extends OncePerRequestFilter {
+    private static final Logger log = LoggerFactory.getLogger(AccessLoggingFilter.class);
     private static final int MAX_LOG_BYTES = 100 * 1024; // 100 KB cap
 
     @Override
@@ -33,17 +28,6 @@ public class ContentCachingLoggingFilter extends OncePerRequestFilter {
 
         long startNs = System.nanoTime();
         try {
-            String requestCorrelationId = requestWrapper.getHeader(CORRELATION_ID_HEADER);
-            if (Objects.isNull(requestCorrelationId)) {
-                String generatedCorrelationId = UUID.randomUUID().toString();
-                MDC.put(CORRELATION_ID_KEY, generatedCorrelationId);
-                log.info("Generated correlation id {}", generatedCorrelationId);
-                request.setAttribute(CORRELATION_ID_KEY, generatedCorrelationId);
-            } else {
-                MDC.put(CORRELATION_ID_KEY, requestCorrelationId);
-                request.setAttribute(CORRELATION_ID_KEY, requestCorrelationId);
-            }
-
             filterChain.doFilter(requestWrapper, responseWrapper);
         } finally {
             long durationMs = (System.nanoTime() - startNs) / 1_000_000;
@@ -56,13 +40,13 @@ public class ContentCachingLoggingFilter extends OncePerRequestFilter {
                     .addKeyValue("reqMethod", request.getMethod())
                     .addKeyValue("reqURI", request.getRequestURI())
                     .log("{} {} -> {} ({} ms) | req={} | res={}",
-                    request.getMethod(),
-                    request.getRequestURI(),
-                    responseWrapper.getStatus(),
-                    durationMs,
-                    reqBody,
-                    resBody);
-            MDC.clear();
+                            request.getMethod(),
+                            request.getRequestURI(),
+                            responseWrapper.getStatus(),
+                            durationMs,
+                            reqBody,
+                            resBody);
+
             // Required: writes cached response bytes back to the actual client response
             responseWrapper.copyBodyToResponse();
         }

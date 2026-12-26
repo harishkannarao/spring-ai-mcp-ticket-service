@@ -9,7 +9,7 @@ import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.UUID;
 
-import static com.harishkannarao.ai.mcp.ticket.filter.ContentCachingLoggingFilter.CORRELATION_ID_HEADER;
+import static com.harishkannarao.ai.mcp.ticket.filter.RequestTracingFilter.CORRELATION_ID_HEADER;
 import static io.restassured.RestAssured.given;
 
 class TicketBookingMcpServiceDisabledIT extends AbstractBaseWithBookingDisabledIT {

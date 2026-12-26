@@ -8,7 +8,7 @@ import org.springframework.web.servlet.function.ServerRequest;
 
 import java.util.Map;
 
-import static com.harishkannarao.ai.mcp.ticket.filter.ContentCachingLoggingFilter.CORRELATION_ID_KEY;
+import static com.harishkannarao.ai.mcp.ticket.filter.RequestTracingFilter.CORRELATION_ID_KEY;
 
 @Configuration
 public class McpTransportContextConfig {

@@ -13,7 +13,7 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.stream.IntStream;
 
-import static com.harishkannarao.ai.mcp.ticket.filter.ContentCachingLoggingFilter.CORRELATION_ID_KEY;
+import static com.harishkannarao.ai.mcp.ticket.filter.RequestTracingFilter.CORRELATION_ID_KEY;
 
 @Service
 @ConditionalOnBooleanProperty(name = "app.feature.booking.enabled")

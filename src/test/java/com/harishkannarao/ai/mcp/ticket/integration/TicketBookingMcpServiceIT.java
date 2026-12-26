@@ -2,7 +2,7 @@ package com.harishkannarao.ai.mcp.ticket.integration;
 
 import ch.qos.logback.classic.Level;
 import com.harishkannarao.ai.mcp.ticket.AbstractBaseIT;
-import com.harishkannarao.ai.mcp.ticket.filter.ContentCachingLoggingFilter;
+import com.harishkannarao.ai.mcp.ticket.filter.AccessLoggingFilter;
 import com.harishkannarao.ai.mcp.ticket.tool.TicketBookingMcpService;
 import com.harishkannarao.ai.mcp.ticket.util.LogbackTestListAppender;
 import org.junit.jupiter.api.AfterEach;
@@ -13,8 +13,8 @@ import org.skyscreamer.jsonassert.JSONCompareMode;
 
 import java.util.UUID;
 
-import static com.harishkannarao.ai.mcp.ticket.filter.ContentCachingLoggingFilter.CORRELATION_ID_HEADER;
-import static com.harishkannarao.ai.mcp.ticket.filter.ContentCachingLoggingFilter.CORRELATION_ID_KEY;
+import static com.harishkannarao.ai.mcp.ticket.filter.RequestTracingFilter.CORRELATION_ID_HEADER;
+import static com.harishkannarao.ai.mcp.ticket.filter.RequestTracingFilter.CORRELATION_ID_KEY;
 import static io.restassured.RestAssured.given;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -23,7 +23,7 @@ class TicketBookingMcpServiceIT extends AbstractBaseIT {
     private final LogbackTestListAppender mcpAppender = new LogbackTestListAppender(
             TicketBookingMcpService.class.getName(), Level.INFO);
     private final LogbackTestListAppender filterAppender = new LogbackTestListAppender(
-            ContentCachingLoggingFilter.class.getName(), Level.INFO);
+            AccessLoggingFilter.class.getName(), Level.INFO);
 
     @BeforeEach
     void setUp() {
