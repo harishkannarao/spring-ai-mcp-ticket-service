@@ -23,12 +23,10 @@ public class FilterConfig {
     }
 
     @Bean
-    public FilterRegistrationBean<AccessLoggingFilter> mcpReqResLoggingFilter(
-            @Value("${spring.ai.mcp.server.modern.mcp-endpoint}")
-            String mcpEndpoint) {
+    public FilterRegistrationBean<AccessLoggingFilter> accessLoggingFilter() {
         FilterRegistrationBean<AccessLoggingFilter> registration = new FilterRegistrationBean<>();
         registration.setFilter(new AccessLoggingFilter());
-        registration.setUrlPatterns(List.of(mcpEndpoint));
+        registration.setUrlPatterns(List.of("/*"));
         registration.setOrder(Ordered.HIGHEST_PRECEDENCE + 1);
         registration.setEnabled(true);
         return registration;
