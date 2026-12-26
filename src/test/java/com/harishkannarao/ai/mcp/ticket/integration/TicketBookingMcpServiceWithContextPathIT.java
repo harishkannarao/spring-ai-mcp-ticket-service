@@ -125,6 +125,11 @@ class TicketBookingMcpServiceWithContextPathIT extends AbstractBaseWithContextPa
                             .contains("req=")
                             .contains("/test-context-path")
                             .contains(requestId);
+                    assertThat(log.getKeyValuePairs())
+                            .anySatisfy(keyValuePair -> {
+                                assertThat(keyValuePair.key).isEqualTo("reqURI");
+                                assertThat(keyValuePair.value).isEqualTo("/test-context-path/mcp");
+                            });
                     assertThat(log.getMDCPropertyMap()).containsEntry(CORRELATION_ID_KEY, correlationId);
                 });
     }

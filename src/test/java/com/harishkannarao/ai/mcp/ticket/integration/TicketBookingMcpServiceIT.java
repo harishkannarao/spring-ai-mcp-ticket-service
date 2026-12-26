@@ -122,6 +122,11 @@ class TicketBookingMcpServiceIT extends AbstractBaseIT {
                     assertThat(log.getFormattedMessage())
                             .contains("req=")
                             .contains(requestId);
+                    assertThat(log.getKeyValuePairs())
+                            .anySatisfy(keyValuePair -> {
+                                assertThat(keyValuePair.key).isEqualTo("reqURI");
+                                assertThat(keyValuePair.value).isEqualTo("/mcp");
+                            });
                     assertThat(log.getMDCPropertyMap()).containsEntry(CORRELATION_ID_KEY, correlationId);
                 });
     }
