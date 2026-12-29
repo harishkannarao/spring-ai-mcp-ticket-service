@@ -36,7 +36,7 @@ public class AccessLoggingFilter extends OncePerRequestFilter {
 
             log.atInfo()
                     .addKeyValue("status", responseWrapper.getStatus())
-                    .addKeyValue("latency", durationMs)
+                    .addKeyValue("latencyMs", durationMs)
                     .addKeyValue("reqMethod", request.getMethod())
                     .addKeyValue("reqURI", request.getRequestURI())
                     .log("{} {} -> {} ({} ms) | req={} | res={}",
