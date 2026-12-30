@@ -62,19 +62,19 @@ docker build --pull -t com.harishkannarao/spring-ai-mcp-ticket-service:latest -f
 #### Run using docker
 
 ```bash
-docker run --rm -it --name spring-ai-mcp-ticket-service -p '8080:80' com.harishkannarao/spring-ai-mcp-ticket-service:latest
+docker run --rm -it --name spring-ai-mcp-ticket-service -p '8081:80' com.harishkannarao/spring-ai-mcp-ticket-service:latest
 ```
 
 ### Inspect mcp tools and resources
 
 ```bash
-npx @modelcontextprotocol/inspector --protocol-era modern --server-url http://localhost:8080/mcp --transport http 
+npx @modelcontextprotocol/inspector --protocol-era modern --server-url http://localhost:8081/mcp --transport http 
 ```
 
 ### List the tools using curl command
 
 ```bash
-curl -sS -X POST "http://localhost:8080/mcp" \
+curl -sS -X POST "http://localhost:8081/mcp" \
   -H "Content-Type: application/json" \
   -H "Accept: application/json, text/event-stream" \
   -H "Mcp-Protocol-Version: 2026-07-28" \
@@ -99,7 +99,7 @@ curl -sS -X POST "http://localhost:8080/mcp" \
 ### Call a tool
 
 ```bash
-curl -sS -X POST "http://localhost:8080/mcp" \
+curl -sS -X POST "http://localhost:8081/mcp" \
   -H "Content-Type: application/json" \
   -H "Accept: application/json, text/event-stream" \
   -H "Mcp-Protocol-Version: 2026-07-28" \
@@ -129,7 +129,7 @@ curl -sS -X POST "http://localhost:8080/mcp" \
 ### Get the resource list
 
 ```bash
-curl -sS -X POST "http://localhost:8080/mcp" \
+curl -sS -X POST "http://localhost:8081/mcp" \
   -H "Content-Type: application/json" \
   -H "Accept: application/json, text/event-stream" \
   -H "Mcp-Protocol-Version: 2026-07-28" \
@@ -154,7 +154,7 @@ curl -sS -X POST "http://localhost:8080/mcp" \
 ### Get the resource info
 
 ```bash
-curl -sS -X POST "http://localhost:8080/mcp" \
+curl -sS -X POST "http://localhost:8081/mcp" \
   -H "Content-Type: application/json" \
   -H "Accept: application/json, text/event-stream" \
   -H "Mcp-Protocol-Version: 2026-07-28" \
